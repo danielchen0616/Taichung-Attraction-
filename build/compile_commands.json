@@ -1,0 +1,8 @@
+[
+{
+  "directory": "/home/daniel/code/final_project/build",
+  "command": "/usr/bin/c++ -DSQLITE_ENABLE_COLUMN_METADATA  -std=gnu++17 -o CMakeFiles/app.dir/main.cpp.o -c /home/daniel/code/final_project/main.cpp",
+  "file": "/home/daniel/code/final_project/main.cpp",
+  "output": "CMakeFiles/app.dir/main.cpp.o"
+}
+]

@@ -1,0 +1,1 @@
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/app.dir/link.d CMakeFiles/app.dir/main.cpp.o -o app  /usr/lib/x86_64-linux-gnu/libSQLiteCpp.a -lsqlite3 /usr/lib/x86_64-linux-gnu/libsqlite3.so -ldl
