@@ -4,6 +4,8 @@ file(REMOVE_RECURSE
   "CMakeFiles/main.dir/AttractionRepository.cpp.o.d"
   "CMakeFiles/main.dir/Database.cpp.o"
   "CMakeFiles/main.dir/Database.cpp.o.d"
+  "CMakeFiles/main.dir/UI.cpp.o"
+  "CMakeFiles/main.dir/UI.cpp.o.d"
   "CMakeFiles/main.dir/main.cpp.o"
   "CMakeFiles/main.dir/main.cpp.o.d"
   "main"

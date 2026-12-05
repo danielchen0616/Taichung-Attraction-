@@ -212,4 +212,4 @@ CMakeFiles/main.dir/main.cpp.o: /home/daniel/code/final_project/main.cpp \
  /home/daniel/code/final_project/AttractionRepository.h \
  /usr/include/c++/15/vector /usr/include/c++/15/bits/stl_vector.h \
  /usr/include/c++/15/bits/stl_bvector.h \
- /usr/include/c++/15/bits/vector.tcc
+ /usr/include/c++/15/bits/vector.tcc /home/daniel/code/final_project/UI.h

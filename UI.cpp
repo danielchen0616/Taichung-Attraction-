@@ -60,23 +60,21 @@ void UserInterface::showAttraction(int id) {
     std::cout << "          景點詳細資訊\n";
     std::cout << "================================\n";
 
-    std::cout << "景點 ID：" << attraction.ID << "\n";
-    std::cout << "景點名稱：" << attraction->name << "\n";
-    std::cout << "行政區：" << attraction->district << "\n";
-    std::cout << "景點類型：" << attraction->category << "\n";
-
-    // 處理可能為 NULL 的票價
-    std::cout << "票價：";
-
-    if (attraction->price.has_value()) {
-        std::cout << attraction->price.value() << "\n";
-    }
-    else {
-        std::cout << "暫無資料\n";
-    }
-
-    std::cout << "景點介紹：\n";
-    std::cout << attraction->description << "\n";
+    std::cout << "景點 ID：" << attraction.value().ID << "\n";
+    std::cout << "景點名稱：" << attraction.value().Name << "\n";
+    std::cout << "介紹：" << attraction->Introduction.value_or("暫無資料") << "\n";
+    std::cout << "開放時間：" << attraction->opentime.value_or("暫無資料") << "\n";
+    std::cout << "行政區：" << attraction.value().town << "\n";
+    std::cout << "地址：" << attraction->address.value_or("暫無資料") << "\n";
+    std::cout << "連絡電話：" << attraction->phone.value_or("暫無資料") << "\n";
+    std::cout << "門票資訊：" << attraction->cost.value_or("暫無資料") << "\n";
+    std::cout << "旅遊叮嚀：" << attraction->warning.value_or("暫無資料") << "\n";
+    std::cout << "行車資訊：" << attraction->transportation.value_or("暫無資料") << "\n";
+    std::cout << "大眾運輸：" << attraction->publictransportation.value_or("暫無資料") << "\n";
+    std::cout << "停車資訊：" << attraction->parking.value_or("暫無資料") << "\n";
+    std::cout << "官方網站：" << attraction->officialweb.value_or("暫無資料") << "\n";
+    std::cout << "粉絲專頁：" << attraction->fanpage.value_or("暫無資料") << "\n";
+    std::cout << "服務設施：" << attraction->facility.value_or("暫無資料") << "\n";
 
     std::cout << "================================\n";
 }

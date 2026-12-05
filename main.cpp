@@ -4,6 +4,7 @@
 #include "Database.h"
 #include "Attraction.h"
 #include "AttractionRepository.h"
+#include "UI.h"
 
 int main()
 {
@@ -17,25 +18,10 @@ int main()
         // 2. 建立 Repository
         AttractionRepository repository(database.getDB());
 
-        // 3. 取得所有景點
-        std::vector<Attraction> attractions =
-            repository.getAllAttractions();
+        UserInterface UI(repository);
 
-        // 4. 顯示取得的景點數量
-        std::cout << "共取得 "
-                  << attractions.size()
-                  << " 筆景點資料" << std::endl;
+        UI.run();
 
-        std::cout << "------------------------" << std::endl;
-
-        // 5. 逐筆顯示景點資料
-        for (const auto& a : attractions)
-        {
-            std::cout << "ID：" << a.ID << std::endl;
-            std::cout << "景點名稱：" << a.Name << std::endl;
-
-            std::cout << "------------------------" << std::endl;
-        }
     }
     catch (const std::exception& e)
     {

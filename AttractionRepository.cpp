@@ -39,6 +39,9 @@ AttractionRepository::getAllAttractions() {
         a.town = query.getColumn(4).getString();
         a.address = getOptionalString(query, 5);
         a.phone = getOptionalString(query, 6);
+        if (a.phone == "0000000000") {
+            a.phone = std::nullopt;
+        }
         a.latitude = query.getColumn(7).getDouble();
         a.longitude = query.getColumn(8).getDouble();
         a.staytime = getOptionalString(query, 9);

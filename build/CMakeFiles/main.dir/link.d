@@ -5,6 +5,7 @@ main: \
   CMakeFiles/main.dir/main.cpp.o \
   CMakeFiles/main.dir/Database.cpp.o \
   CMakeFiles/main.dir/AttractionRepository.cpp.o \
+  CMakeFiles/main.dir/UI.cpp.o \
   /usr/lib/x86_64-linux-gnu/libSQLiteCpp.a \
   /usr/lib/x86_64-linux-gnu/libsqlite3.so \
   /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/libdl.a \
@@ -48,6 +49,8 @@ CMakeFiles/main.dir/main.cpp.o:
 CMakeFiles/main.dir/Database.cpp.o:
 
 CMakeFiles/main.dir/AttractionRepository.cpp.o:
+
+CMakeFiles/main.dir/UI.cpp.o:
 
 /usr/lib/x86_64-linux-gnu/libSQLiteCpp.a:
 
