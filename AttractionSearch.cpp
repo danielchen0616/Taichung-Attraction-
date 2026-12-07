@@ -52,21 +52,6 @@ static bool matchesKeyword(
     if (containsText(attraction.Name, keyword))
         return true;
 
-    if (attraction.Introduction &&
-        containsText(*attraction.Introduction, keyword))
-        return true;
-
-    if (containsText(attraction.town, keyword))
-        return true;
-
-    if (attraction.address &&
-        containsText(*attraction.address, keyword))
-        return true;
-
-    if (attraction.category &&
-        containsText(*attraction.category, keyword))
-        return true;
-
     return false;
 }
 

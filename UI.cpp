@@ -1,6 +1,7 @@
 
 #include "UI.h"
 #include "AttractionRepository.h"
+#include "AttractionSearch.h"
 #include <iostream>
 #include <limits>
 #include <vector>
@@ -21,8 +22,10 @@ int UserInterface::showMenu() {
         std::cout << "       台中景點推薦系統\n";
         std::cout << "================================\n";
 
-        std::cout << "1. 查詢景點詳細資訊\n";
+        std::cout << "1. 使用ID查詢景點\n";
         std::cout << "2. 查看所有景點\n";
+        std::cout << "3. 搜尋景點\n";
+        std::cout << "4. 篩選景點\n";
         std::cout << "0. 離開系統\n";
 
         std::cout << "請輸入選項：";
@@ -105,12 +108,181 @@ void UserInterface::showAllAttractions() {
     std::cout << "================================\n";
 }
 
+void UserInterface::searchAttractions() {
+
+    AttractionSearch searchEngine;
+
+    auto attractions = repository.getAllAttractions();
+
+    SearchCriteria criteria;
+
+    std::cout << "\n========== 景點搜尋 ==========\n";
+    std::cout << "請輸入景點關鍵字：" << std::flush;
+
+    std::getline(std::cin, criteria.keyword);
+
+    auto results = searchEngine.search(attractions, criteria);
+
+    std::cout << "\n========== 搜尋結果 ==========\n";
+
+    if (results.empty()) {
+        std::cout << "找不到符合條件的景點。\n";
+        return;
+    }
+
+    std::cout << "共找到 " << results.size() << " 個景點。\n";
+
+    for (const auto& result : results) {
+
+        std::cout << "\n--------------------------\n";
+
+        std::cout << "ID: " << result.attraction.ID << "\n";
+        std::cout << "景點名稱：" << result.attraction.Name << "\n";
+        std::cout << "地區：" << result.attraction.town << "\n";
+
+        if (result.attraction.address) {
+            std::cout << "地址：" << *result.attraction.address << "\n";
+        }
+    }
+}
+
+void UserInterface::filterAttractions() {
+
+    AttractionSearch searchEngine;
+
+    auto attractions = repository.getAllAttractions();
+
+    SearchCriteria criteria;
+
+    std::cout << "\n========== 景點篩選 ==========\n";
+
+    // 1. 分類篩選
+    int choice;
+
+    std::cout << "\n【景點類型】\n";
+    std::cout << "0. 不限\n";
+    std::cout << "1. 自然景觀\n";
+    std::cout << "2. 文化古蹟\n";
+    std::cout << "3. 休閒遊憩\n";
+
+    std::cout << "請選擇：";
+    std::cin >> choice;
+
+    switch (choice) {
+    case 1:
+        criteria.preferredCategory = "自然景觀";
+        break;
+    case 2:
+        criteria.preferredCategory = "文化古蹟";
+        break;
+    case 3:
+        criteria.preferredCategory = "休閒遊憩";
+        break;
+    default:
+        break;
+    }
+
+    // 2. 距離篩選
+    char answer;
+
+    std::cout << "\n是否設定目前位置？(y/n)：";
+    std::cin >> answer;
+
+    if (answer == 'y' || answer == 'Y') {
+
+        double latitude, longitude;
+
+        std::cout << "請輸入目前緯度：";
+        std::cin >> latitude;
+
+        std::cout << "請輸入目前經度：";
+        std::cin >> longitude;
+
+        criteria.userLatitude = latitude;
+        criteria.userLongitude = longitude;
+
+        std::cout << "是否設定最大距離？(y/n)：";
+        std::cin >> answer;
+
+        if (answer == 'y' || answer == 'Y') {
+
+            double distance;
+
+            std::cout << "請輸入最大距離（公里）：";
+            std::cin >> distance;
+
+            criteria.maxDistanceKm = distance;
+        }
+    }
+
+    // 3. 停留時間篩選
+    std::cout << "\n是否設定停留時間範圍？(y/n)：";
+    std::cin >> answer;
+
+    if (answer == 'y' || answer == 'Y') {
+
+        int minTime, maxTime;
+
+        std::cout << "最短停留時間（分鐘）：";
+        std::cin >> minTime;
+
+        std::cout << "最長停留時間（分鐘）：";
+        std::cin >> maxTime;
+
+        criteria.minStayTime = minTime;
+        criteria.maxStayTime = maxTime;
+    }
+
+    // 清除輸入緩衝區
+    std::cin.ignore(
+        std::numeric_limits<std::streamsize>::max(), '\n'
+    );
+
+    // 執行篩選
+    auto results = searchEngine.search(attractions, criteria);
+
+    // 顯示結果
+    std::cout << "\n========== 篩選結果 ==========\n";
+
+    if (results.empty()) {
+        std::cout << "找不到符合條件的景點。\n";
+        return;
+    }
+
+    std::cout << "共找到 " << results.size() << " 個景點。\n";
+
+    for (const auto& result : results) {
+
+        std::cout << "\n--------------------------\n";
+
+        std::cout << "ID: " << result.attraction.ID << "\n";
+        std::cout << "景點名稱：" << result.attraction.Name << "\n";
+        std::cout << "地區：" << result.attraction.town << "\n";
+
+        if (result.distanceKm) {
+            std::cout << "距離："
+                      << *result.distanceKm << " 公里\n";
+        }
+
+        if (result.stayTime) {
+            std::cout << "停留時間："
+                      << result.stayTime->minMinutes
+                      << "～"
+                      << result.stayTime->maxMinutes
+                      << " 分鐘\n";
+        }
+    }
+}
+
 // 控制整個 UI 的執行流程
 void UserInterface::run() {
 
     while (true) {
 
         int choice = showMenu();
+        std::cin.ignore(
+            std::numeric_limits<std::streamsize>::max(), '\n'
+        );
 
         switch (choice) {
 
@@ -145,6 +317,14 @@ void UserInterface::run() {
 
             case 2:
                 showAllAttractions();
+                break;
+
+            case 3:
+                searchAttractions();
+                break;
+
+            case 4:
+                filterAttractions();
                 break;
 
             case 0:

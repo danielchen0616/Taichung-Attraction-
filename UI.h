@@ -11,6 +11,8 @@ private:
     int showMenu();
     void showAttraction(int id);
     void showAllAttractions();
+    void searchAttractions();
+    void filterAttractions();
 
 public:
     UserInterface(AttractionRepository& repo);

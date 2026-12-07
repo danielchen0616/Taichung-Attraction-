@@ -17,4 +17,4 @@ add_executable(main
 )
 
 target_link_libraries(main PRIVATE SQLiteCpp)
-AttractionSearch.cpp
+

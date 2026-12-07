@@ -153,6 +153,30 @@ AttractionRepository.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/AttractionRepository.cpp.s
 .PHONY : AttractionRepository.cpp.s
 
+AttractionSearch.o: AttractionSearch.cpp.o
+.PHONY : AttractionSearch.o
+
+# target to build an object file
+AttractionSearch.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/AttractionSearch.cpp.o
+.PHONY : AttractionSearch.cpp.o
+
+AttractionSearch.i: AttractionSearch.cpp.i
+.PHONY : AttractionSearch.i
+
+# target to preprocess a source file
+AttractionSearch.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/AttractionSearch.cpp.i
+.PHONY : AttractionSearch.cpp.i
+
+AttractionSearch.s: AttractionSearch.cpp.s
+.PHONY : AttractionSearch.s
+
+# target to generate assembly for a file
+AttractionSearch.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/main.dir/build.make CMakeFiles/main.dir/AttractionSearch.cpp.s
+.PHONY : AttractionSearch.cpp.s
+
 Database.o: Database.cpp.o
 .PHONY : Database.o
 
@@ -237,6 +261,9 @@ help:
 	@echo "... AttractionRepository.o"
 	@echo "... AttractionRepository.i"
 	@echo "... AttractionRepository.s"
+	@echo "... AttractionSearch.o"
+	@echo "... AttractionSearch.i"
+	@echo "... AttractionSearch.s"
 	@echo "... Database.o"
 	@echo "... Database.i"
 	@echo "... Database.s"

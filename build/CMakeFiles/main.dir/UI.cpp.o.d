@@ -209,4 +209,6 @@ CMakeFiles/main.dir/UI.cpp.o: /home/daniel/code/final_project/UI.cpp \
  /usr/include/c++/15/bits/sstream.tcc /usr/include/c++/15/codecvt \
  /usr/include/c++/15/bits/fs_dir.h /usr/include/c++/15/bits/fs_ops.h \
  /usr/include/string.h /usr/include/strings.h \
- /usr/include/SQLiteCpp/Transaction.h /usr/include/c++/15/iostream
+ /usr/include/SQLiteCpp/Transaction.h \
+ /home/daniel/code/final_project/AttractionSearch.h \
+ /usr/include/c++/15/iostream
