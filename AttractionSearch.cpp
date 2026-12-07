@@ -153,12 +153,11 @@ double AttractionSearch::calculateDistance(
 // 6. 停留時間轉換
 // =====================================================
 
+
 std::optional<StayTimeRange>
 AttractionSearch::parseStayTime(
     const std::optional<std::string>& staytime
 ) {
-
-    // 沒有停留時間資料
     if (!staytime || staytime->empty()) {
         return std::nullopt;
     }
@@ -166,51 +165,35 @@ AttractionSearch::parseStayTime(
     std::string text = toLowerCase(*staytime);
 
     // 判斷時間單位
-    double multiplier;
+    double multiplier = 0;
 
     if (text.find("小時") != std::string::npos ||
-        text.find("hr") != std::string::npos ||
-        text.find("hour") != std::string::npos) {
-
+        text.find("hour") != std::string::npos ||
+        text.find("hr") != std::string::npos) {
         multiplier = 60.0;
-
     }
     else if (text.find("分鐘") != std::string::npos ||
+             text.find("minute") != std::string::npos ||
              text.find("min") != std::string::npos) {
-
         multiplier = 1.0;
-
     }
     else {
-
         return std::nullopt;
     }
 
-    // 擷取數字，支援整數與小數
+    // 擷取數字
     std::regex numberPattern(
-        R"(([0-9]+(\.[0-9]*)?|\.[0-9]+))"
+        R"([0-9]+(?:\.[0-9]+)?)"
     );
-
-    std::sregex_iterator it(
-        text.begin(),
-        text.end(),
-        numberPattern
-    );
-
-    std::sregex_iterator end;
 
     std::vector<double> numbers;
 
-    while (it != end) {
-
-        numbers.push_back(
-            std::stod((*it)[1].str())
-        );
-
-        ++it;
+    for (std::sregex_iterator it(
+             text.begin(), text.end(), numberPattern), end;
+         it != end; ++it) {
+        numbers.push_back(std::stod(it->str()));
     }
 
-    // 沒有找到數字
     if (numbers.empty() || numbers.size() > 2) {
         return std::nullopt;
     }
@@ -219,28 +202,27 @@ AttractionSearch::parseStayTime(
     double maxTime;
 
     if (numbers.size() == 1) {
-
         minTime = numbers[0];
         maxTime = numbers[0];
-
     }
     else {
-
         minTime = std::min(numbers[0], numbers[1]);
         maxTime = std::max(numbers[0], numbers[1]);
-
     }
 
     StayTimeRange result;
 
-    result.minMinutes =
-        static_cast<int>(std::round(minTime * multiplier));
+    result.minMinutes = static_cast<int>(
+        std::round(minTime * multiplier)
+    );
 
-    result.maxMinutes =
-        static_cast<int>(std::round(maxTime * multiplier));
+    result.maxMinutes = static_cast<int>(
+        std::round(maxTime * multiplier)
+    );
 
     return result;
 }
+
 
 
 // =====================================================
