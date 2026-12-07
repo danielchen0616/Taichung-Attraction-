@@ -8,11 +8,10 @@
 #include <limits>
 
 // =====================================================
-// 1. 輔助函式：將英文轉成小寫
+// 1. 輔助函式：英文轉小寫
 // =====================================================
 
 static std::string toLowerCase(std::string text) {
-
     std::transform(
         text.begin(),
         text.end(),
@@ -25,97 +24,76 @@ static std::string toLowerCase(std::string text) {
     return text;
 }
 
-
 // =====================================================
-// 2. 輔助函式：判斷文字是否包含關鍵字
+// 2. 判斷文字是否包含關鍵字
 // =====================================================
 
 static bool containsText(
     const std::string& text,
     const std::string& keyword
 ) {
-
     return toLowerCase(text).find(
         toLowerCase(keyword)
     ) != std::string::npos;
 }
 
-
 // =====================================================
-// 3. 輔助函式：搜尋景點相關文字
+// 3. 關鍵字搜尋
 // =====================================================
 
 static bool matchesKeyword(
     const Attraction& attraction,
     const std::string& keyword
 ) {
-
     if (keyword.empty()) {
         return true;
     }
 
-    // 搜尋景點名稱
-    if (containsText(attraction.Name, keyword)) {
+    if (containsText(attraction.Name, keyword))
         return true;
-    }
 
-    // 搜尋景點介紹
     if (attraction.Introduction &&
-        containsText(*attraction.Introduction, keyword)) {
+        containsText(*attraction.Introduction, keyword))
         return true;
-    }
 
-    // 搜尋行政區
-    if (containsText(attraction.town, keyword)) {
+    if (containsText(attraction.town, keyword))
         return true;
-    }
 
-    // 搜尋地址
     if (attraction.address &&
-        containsText(*attraction.address, keyword)) {
+        containsText(*attraction.address, keyword))
         return true;
-    }
 
-    // 搜尋景點分類
     if (attraction.category &&
-        containsText(*attraction.category, keyword)) {
+        containsText(*attraction.category, keyword))
         return true;
-    }
 
     return false;
 }
 
-
 // =====================================================
-// 4. 輔助函式：偏好分類比對
+// 4. 分類偏好比對
 // =====================================================
 
 static bool matchesCategory(
     const Attraction& attraction,
     const std::optional<std::string>& preferredCategory
 ) {
-
-    // 沒有設定偏好，不進行分類過濾
-    if (!preferredCategory ||
-        preferredCategory->empty()) {
+    if (!preferredCategory || preferredCategory->empty()) {
         return true;
     }
 
-    // 景點沒有分類資料
     if (!attraction.category) {
         return false;
     }
 
-    // 使用包含比對，支援複合分類
     return containsText(
         *attraction.category,
         *preferredCategory
     );
 }
 
-
 // =====================================================
-// 5. 距離計算：Haversine 公式
+// 5. Haversine 距離計算
 // =====================================================
 
 double AttractionSearch::calculateDistance(
@@ -124,15 +102,14 @@ double AttractionSearch::calculateDistance(
     double lat2,
     double lon2
 ) {
+    constexpr double R = 6371.0;
+    constexpr double PI = 3.14159265358979323846;
 
-    const double R = 6371.0;
+    double dLat = (lat2 - lat1) * PI / 180.0;
+    double dLon = (lon2 - lon1) * PI / 180.0;
 
-    // 角度轉弧度
-    double dLat = (lat2 - lat1) * M_PI / 180.0;
-    double dLon = (lon2 - lon1) * M_PI / 180.0;
-
-    lat1 = lat1 * M_PI / 180.0;
-    lat2 = lat2 * M_PI / 180.0;
+    lat1 *= PI / 180.0;
+    lat2 *= PI / 180.0;
 
     double a =
         std::pow(std::sin(dLat / 2), 2) +
@@ -140,19 +117,20 @@ double AttractionSearch::calculateDistance(
         std::cos(lat2) *
         std::pow(std::sin(dLon / 2), 2);
 
-    double c = 2 * std::atan2(
+    a = std::clamp(a, 0.0, 1.0);
+
+    double c = 2.0 * std::atan2(
         std::sqrt(a),
-        std::sqrt(1 - a)
+        std::sqrt(1.0 - a)
     );
 
     return R * c;
 }
 
-
 // =====================================================
-// 6. 停留時間轉換
+// 6. 停留時間解析
+// 支援：0.5小時、1-2小時、2.5hr、30分鐘
 // =====================================================
-
 
 std::optional<StayTimeRange>
 AttractionSearch::parseStayTime(
@@ -164,8 +142,7 @@ AttractionSearch::parseStayTime(
 
     std::string text = toLowerCase(*staytime);
 
-    // 判斷時間單位
-    double multiplier = 0;
+    double multiplier = 0.0;
 
     if (text.find("小時") != std::string::npos ||
         text.find("hour") != std::string::npos ||
@@ -181,9 +158,8 @@ AttractionSearch::parseStayTime(
         return std::nullopt;
     }
 
-    // 擷取數字
     std::regex numberPattern(
-        R"([0-9]+(?:\.[0-9]+)?)"
+        R"(([0-9]+(?:\.[0-9]*)?|\.[0-9]+))"
     );
 
     std::vector<double> numbers;
@@ -191,7 +167,8 @@ AttractionSearch::parseStayTime(
     for (std::sregex_iterator it(
              text.begin(), text.end(), numberPattern), end;
          it != end; ++it) {
-        numbers.push_back(std::stod(it->str()));
+
+        numbers.push_back(std::stod((*it)[1].str()));
     }
 
     if (numbers.empty() || numbers.size() > 2) {
@@ -210,20 +187,21 @@ AttractionSearch::parseStayTime(
         maxTime = std::max(numbers[0], numbers[1]);
     }
 
-    StayTimeRange result;
+    double minMinutes = minTime * multiplier;
+    double maxMinutes = maxTime * multiplier;
 
-    result.minMinutes = static_cast<int>(
-        std::round(minTime * multiplier)
-    );
+    if (!std::isfinite(minMinutes) ||
+        !std::isfinite(maxMinutes) ||
+        minMinutes < 0 ||
+        maxMinutes > std::numeric_limits<int>::max()) {
+        return std::nullopt;
+    }
 
-    result.maxMinutes = static_cast<int>(
-        std::round(maxTime * multiplier)
-    );
-
-    return result;
+    return StayTimeRange{
+        static_cast<int>(std::round(minMinutes)),
+        static_cast<int>(std::round(maxMinutes))
+    };
 }
-
-
 
 // =====================================================
 // 7. 綜合搜尋
@@ -237,101 +215,84 @@ AttractionSearch::search(
 
     std::vector<AttractionResult> results;
 
-    // 檢查距離條件
     bool hasLocation =
         criteria.userLatitude.has_value() &&
         criteria.userLongitude.has_value();
 
+    // 檢查座標是否成對提供
     if (criteria.userLatitude.has_value() !=
         criteria.userLongitude.has_value()) {
         return results;
     }
 
-    if (criteria.maxDistanceKm) {
-
-        if (!hasLocation ||
-            *criteria.maxDistanceKm < 0) {
-            return results;
-        }
+    // 檢查最大距離
+    if (criteria.maxDistanceKm &&
+        (!hasLocation ||
+         !std::isfinite(*criteria.maxDistanceKm) ||
+         *criteria.maxDistanceKm < 0)) {
+        return results;
     }
 
     // 檢查使用者座標
     if (hasLocation) {
-
-        if (*criteria.userLatitude < -90 ||
+        if (!std::isfinite(*criteria.userLatitude) ||
+            !std::isfinite(*criteria.userLongitude) ||
+            *criteria.userLatitude < -90 ||
             *criteria.userLatitude > 90 ||
             *criteria.userLongitude < -180 ||
             *criteria.userLongitude > 180) {
-
             return results;
         }
     }
 
     // 檢查停留時間條件
-    if (criteria.minStayTime &&
-        criteria.maxStayTime &&
-        *criteria.minStayTime > *criteria.maxStayTime) {
-
+    if ((criteria.minStayTime && *criteria.minStayTime < 0) ||
+        (criteria.maxStayTime && *criteria.maxStayTime < 0)) {
         return results;
     }
 
-    // 設定搜尋時間範圍
+    if (criteria.minStayTime &&
+        criteria.maxStayTime &&
+        *criteria.minStayTime > *criteria.maxStayTime) {
+        return results;
+    }
+
     int minTime = criteria.minStayTime.value_or(0);
 
     int maxTime = criteria.maxStayTime.value_or(
         std::numeric_limits<int>::max()
     );
 
+    bool hasStayFilter =
+        criteria.minStayTime.has_value() ||
+        criteria.maxStayTime.has_value();
+
+    // 開始逐筆搜尋
     for (const auto& attraction : attractions) {
 
         AttractionResult result;
-
         result.attraction = attraction;
 
-        // ---------------------------------------------
-        // A. 關鍵字篩選
-        // ---------------------------------------------
-
-        if (!matchesKeyword(
-            attraction,
-            criteria.keyword
-        )) {
+        // A. 關鍵字
+        if (!matchesKeyword(attraction, criteria.keyword)) {
             continue;
         }
 
-
-        // ---------------------------------------------
-        // B. 偏好分類篩選
-        // ---------------------------------------------
-
+        // B. 分類偏好
         if (!matchesCategory(
-            attraction,
-            criteria.preferredCategory
-        )) {
+                attraction,
+                criteria.preferredCategory)) {
             continue;
         }
 
-
-        // ---------------------------------------------
-        // C. 停留時間篩選
-        // ---------------------------------------------
-
-        result.stayTime = parseStayTime(
-            attraction.staytime
-        );
-
-        bool hasStayFilter =
-            criteria.minStayTime.has_value() ||
-            criteria.maxStayTime.has_value();
+        // C. 停留時間
+        result.stayTime = parseStayTime(attraction.staytime);
 
         if (hasStayFilter) {
-
-            // 沒有可辨識的時間資料，不符合時間篩選
             if (!result.stayTime) {
                 continue;
             }
 
-            // 使用區間重疊判斷
             bool overlaps =
                 result.stayTime->maxMinutes >= minTime &&
                 result.stayTime->minMinutes <= maxTime;
@@ -341,11 +302,7 @@ AttractionSearch::search(
             }
         }
 
-
-        // ---------------------------------------------
-        // D. 距離計算與篩選
-        // ---------------------------------------------
-
+        // D. 距離
         bool validCoordinates =
             std::isfinite(attraction.latitude) &&
             std::isfinite(attraction.longitude) &&
@@ -367,53 +324,35 @@ AttractionSearch::search(
 
             result.distanceKm = distance;
 
-            // 最大距離過濾
             if (criteria.maxDistanceKm &&
                 distance > *criteria.maxDistanceKm) {
-
                 continue;
             }
-
         }
         else if (criteria.maxDistanceKm) {
-
-            // 沒有座標，不能符合距離限制
             continue;
         }
 
-
-        // ---------------------------------------------
-        // E. 加入搜尋結果
-        // ---------------------------------------------
-
+        // E. 加入結果
         results.push_back(result);
     }
 
-
-    // ---------------------------------------------
-    // F. 根據距離排序
-    // ---------------------------------------------
-
+    // F. 依照距離由近到遠排序
     if (hasLocation) {
-
         std::stable_sort(
             results.begin(),
             results.end(),
             [](const AttractionResult& a,
                const AttractionResult& b) {
 
-                // 有距離資料的排在前面
-                if (a.distanceKm && !b.distanceKm) {
+                if (a.distanceKm && !b.distanceKm)
                     return true;
-                }
 
-                if (!a.distanceKm && b.distanceKm) {
+                if (!a.distanceKm && b.distanceKm)
                     return false;
-                }
 
-                if (a.distanceKm && b.distanceKm) {
+                if (a.distanceKm && b.distanceKm)
                     return *a.distanceKm < *b.distanceKm;
-                }
 
                 return false;
             }
