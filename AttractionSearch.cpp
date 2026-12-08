@@ -61,9 +61,10 @@ static bool matchesKeyword(
 
 static bool matchesCategory(
     const Attraction& attraction,
-    const std::optional<std::string>& preferredCategory
+    const std::vector<std::string>& preferredCategories
 ) {
-    if (!preferredCategory || preferredCategory->empty()) {
+    // 沒有選擇分類，代表不限
+    if (preferredCategories.empty()) {
         return true;
     }
 
@@ -71,10 +72,15 @@ static bool matchesCategory(
         return false;
     }
 
-    return containsText(
-        *attraction.category,
-        *preferredCategory
-    );
+    // 只要符合其中一個分類，就通過
+    for (const auto& category : preferredCategories) {
+
+        if (containsText(*attraction.category, category)) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 // =====================================================
@@ -266,7 +272,7 @@ AttractionSearch::search(
         // B. 分類偏好
         if (!matchesCategory(
                 attraction,
-                criteria.preferredCategory)) {
+                criteria.preferredCategories)) {
             continue;
         }
 

@@ -27,7 +27,7 @@ struct SearchCriteria {
     std::optional<int> maxStayTime;
 
     // 景點偏好
-    std::optional<std::string> preferredCategory;
+    std::vector<std::string> preferredCategories;
 
     // 關鍵字
     std::string keyword;

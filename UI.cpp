@@ -156,31 +156,106 @@ void UserInterface::filterAttractions() {
 
     std::cout << "\n========== 景點篩選 ==========\n";
 
-    // 1. 分類篩選
-    int choice;
+    
+// 1. 分類篩選（可複選）
+
+    std::vector<std::string> categories = {
+        "休閒娛樂",
+        "觀光工廠",
+        "主題街道",
+        "特色文化",
+        "花園農場",
+        "藝術空間",
+        "教育資源",
+        "無障礙景點",
+        "地方展館",
+        "樂齡專區",
+        "宗教寺廟",
+        "百貨商圈",
+        "戶外運動",
+        "生態之旅",
+        "公園綠地",
+        "歷史古蹟",
+        "登山步道",
+        "原民生活",
+        "自行車道"
+    };
 
     std::cout << "\n【景點類型】\n";
-    std::cout << "0. 不限\n";
-    std::cout << "1. 自然景觀\n";
-    std::cout << "2. 文化古蹟\n";
-    std::cout << "3. 休閒遊憩\n";
 
-    std::cout << "請選擇：";
-    std::cin >> choice;
-
-    switch (choice) {
-    case 1:
-        criteria.preferredCategory = "自然景觀";
-        break;
-    case 2:
-        criteria.preferredCategory = "文化古蹟";
-        break;
-    case 3:
-        criteria.preferredCategory = "休閒遊憩";
-        break;
-    default:
-        break;
+    for (int i = 0; i < categories.size(); i++) {
+        std::cout << i + 1 << ". "
+                << categories[i] << "\n";
     }
+
+    std::cout << "0. 完成選擇\n";
+
+    std::cout << "\n請輸入想篩選的類型（可複選）\n";
+
+    while (true) {
+
+        int choice;
+
+        std::cout << "請輸入編號：";
+
+        if (!(std::cin >> choice)) {
+            std::cout << "輸入錯誤，請輸入數字！\n";
+
+            std::cin.clear();
+            std::cin.ignore(
+                std::numeric_limits<std::streamsize>::max(),
+                '\n'
+            );
+
+            continue;
+        }
+
+        // 輸入 0，結束分類選擇
+        if (choice == 0) {
+            break;
+        }
+
+        // 檢查編號是否合法
+        if (choice < 1 || choice > categories.size()) {
+            std::cout << "無效的編號，請重新輸入！\n";
+            continue;
+        }
+
+        // 取得分類
+        std::string selectedCategory = categories[choice - 1];
+
+        // 避免重複選擇
+        bool alreadySelected = false;
+
+        for (const auto& category : criteria.preferredCategories) {
+            if (category == selectedCategory) {
+                alreadySelected = true;
+                break;
+            }
+        }
+
+        if (alreadySelected) {
+            std::cout << "此分類已經選擇過了！\n";
+        }
+        else {
+            criteria.preferredCategories.push_back(selectedCategory);
+
+            std::cout << "已選擇：" << selectedCategory << "\n";
+        }
+    }
+
+    std::cout << "\n已選擇的分類：";
+
+    if (criteria.preferredCategories.empty()) {
+        std::cout << "不限";
+    }
+    else {
+        for (const auto& category : criteria.preferredCategories) {
+            std::cout << category << " ";
+        }
+    }
+
+    std::cout << "\n";
 
     // 2. 距離篩選
     char answer;

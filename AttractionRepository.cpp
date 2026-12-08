@@ -24,8 +24,8 @@ AttractionRepository::getAllAttractions() {
     std::vector<Attraction> attractions;
 
     SQLite::Statement query(db,
-        "SELECT ID, Name, Introduction, opentime, town, address, phone, latitude, longitude, staytime, cost, "
-        "warning, transportation, publictransportation, parking, officialweb, fanpage, googleID, facility, category FROM attractions;"
+        "SELECT * FROM attractions;"
+        " WHERE ID != 0;"
     );
 
     while (query.executeStep()) {
