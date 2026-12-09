@@ -190,7 +190,7 @@ void UserInterface::filterAttractions() {
 
     std::cout << "0. 完成選擇\n";
 
-    std::cout << "\n請輸入想篩選的類型（可複選）\n";
+    std::cout << "\n請輸入想篩選的類型（可複選)\n";
 
     while (true) {
 
